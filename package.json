@@ -1,0 +1,75 @@
+{
+  "name": "muixon",
+  "version": "0.5.0",
+  "private": true,
+  "type": "module",
+  "main": "desktop.mjs",
+  "description": "Local free-model chat, image and coding workspace",
+  "scripts": {
+    "start": "node server.mjs",
+    "check": "node --check server.mjs && node --check lib/providers.mjs && node --check lib/models.mjs && node --check lib/local-models.mjs && node --check lib/openrouter-auth.mjs && node --check lib/opencode-sessions.mjs && node --check lib/freebuff-transcript.mjs && node --check lib/mobile-pairing.mjs && node --check lib/workspace.mjs && node --check lib/accounts.mjs && node --check lib/terminal.mjs && node --check lib/images.mjs && node --check lib/search.mjs && node --check lib/attachments.mjs && node --check lib/credentials.mjs && node --check public/app.js && node --check public/terminal.js && node --check public/freebuff-import.js && node --check desktop.mjs",
+    "desktop": "electron .",
+    "build:windows": "electron-builder --win nsis --x64",
+    "build:android": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-android.ps1"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@xterm/addon-fit": "^0.11.0",
+    "@xterm/xterm": "^6.0.0",
+    "node-forge": "^1.4.5",
+    "node-pty": "^1.1.0",
+    "ws": "^8.23.4"
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
+    "esbuild-wasm": "0.28.2"
+  },
+  "allowScripts": {
+    "electron@45.8.2": true
+  },
+  "build": {
+    "appId": "org.muixon.workspace",
+    "productName": "Muixon",
+    "directories": {
+      "output": "downloads",
+      "buildResources": "build-resources"
+    },
+    "files": [
+      "desktop.mjs",
+      "desktop-preload.cjs",
+      "server.mjs",
+      "lib/**/*",
+      "public/**/*",
+      "package.json"
+    ],
+    "asarUnpack": [
+      "node_modules/node-pty/**/*"
+    ],
+    "extraResources": [
+      {
+        "from": "downloads/Muixon-Android.apk",
+        "to": "downloads/Muixon-Android.apk"
+      }
+    ],
+    "npmRebuild": false,
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "artifactName": "Muixon-Setup.exe",
+      "icon": "build-resources/icon.ico",
+      "signExecutable": false
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "installerIcon": "build-resources/icon.ico",
+      "uninstallerIcon": "build-resources/icon.ico"
+    }
+  }
+}

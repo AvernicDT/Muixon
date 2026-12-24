@@ -1,0 +1,5 @@
+.muixon-data/
+.env
+node_modules/
+downloads/
+android/build/

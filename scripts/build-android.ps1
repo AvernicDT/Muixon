@@ -18,12 +18,22 @@ New-Item -ItemType Directory -Force -Path $build,$classes,$dex,$downloads,$data 
 $resourceZip = Join-Path $build 'resources.zip'
 $unsigned = Join-Path $build 'unsigned.apk'
 $aligned = Join-Path $build 'aligned.apk'
+$assets = Join-Path $build 'assets'
+$workspace = Join-Path $assets 'workspace'
+New-Item -ItemType Directory -Force -Path $workspace | Out-Null
+Get-ChildItem -LiteralPath (Join-Path $android 'assets\workspace') -File | Copy-Item -Destination $workspace -Force
+$esbuild = Join-Path $project 'node_modules\esbuild-wasm'
+Copy-Item -LiteralPath (Join-Path $esbuild 'lib\browser.min.js') -Destination (Join-Path $workspace 'esbuild.js') -Force
+Copy-Item -LiteralPath (Join-Path $esbuild 'esbuild.wasm') -Destination $workspace -Force
+Copy-Item -LiteralPath (Join-Path $esbuild 'LICENSE.md') -Destination (Join-Path $workspace 'esbuild-LICENSE.md') -Force
 Run-Tool (Join-Path $tools 'aapt2.exe') @('compile','--dir',(Join-Path $android 'res'),'-o',$resourceZip)
 Run-Tool (Join-Path $tools 'aapt2.exe') @('link','-I',$jar,'--manifest',(Join-Path $android 'AndroidManifest.xml'),'-o',$unsigned,$resourceZip)
-Run-Tool 'javac.exe' @('-source','8','-target','8','-bootclasspath',$jar,'-d',$classes,(Join-Path $android 'src\org\muixon\workspace\MainActivity.java'))
+$sourceFiles = @(Get-ChildItem -LiteralPath (Join-Path $android 'src') -Recurse -Filter '*.java' | ForEach-Object FullName)
+Run-Tool 'javac.exe' (@('--release','8','-classpath',$jar,'-d',$classes)+$sourceFiles)
 $classFiles = @(Get-ChildItem -LiteralPath $classes -Recurse -Filter '*.class' | ForEach-Object FullName)
 Run-Tool (Join-Path $tools 'd8.bat') (@('--lib',$jar,'--min-api','26','--output',$dex)+$classFiles)
-Run-Tool 'jar.exe' @('uf',$unsigned,'-C',$dex,'classes.dex')
+# The JDK ZIP writer uses forward slashes for asset entries on Windows.
+Run-Tool 'jar.exe' @('uf',$unsigned,'-C',$dex,'classes.dex','-C',$build,'assets')
 Run-Tool (Join-Path $tools 'zipalign.exe') @('-f','4',$unsigned,$aligned)
 $keystore = Join-Path $data 'android-signing.jks'
 if (!(Test-Path -LiteralPath $keystore)) { Run-Tool 'keytool.exe' @('-genkeypair','-keystore',$keystore,'-alias','muixon','-storepass','muixon-local-debug','-keypass','muixon-local-debug','-dname','CN=Muixon Local Build','-keyalg','RSA','-keysize','2048','-validity','10000') }

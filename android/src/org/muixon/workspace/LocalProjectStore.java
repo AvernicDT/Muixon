@@ -3,7 +3,6 @@ package org.muixon.workspace;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
-import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
@@ -45,7 +44,7 @@ final class LocalProjectStore {
     private static File child(File base, String relative) throws IOException {
         if (relative == null || relative.length() > 600 || relative.indexOf('\\') >= 0) throw new IOException("Enter a valid project-relative path.");
         for (String part : relative.split("/",-1)) {
-            if (part.isEmpty() || part.startsWith(".") || part.matches(".*[\\x00-\\x1f<>:\"|?*].*")) throw new IOException("Enter a valid project-relative path.");
+            if (part.isEmpty() || part.equals(".") || part.equals("..") || part.matches(".*[\\x00-\\x1f<>:\"|?*].*")) throw new IOException("Enter a valid project-relative path.");
         }
         File target = new File(base, relative).getCanonicalFile();
         if (!target.getPath().startsWith(base.getCanonicalPath()+File.separator)) throw new IOException("Path is outside the project.");
@@ -102,7 +101,7 @@ final class LocalProjectStore {
         JSONObject result = new JSONObject();
         int bytes=0;
         for (String relative : files(project)) {
-            if (!relative.matches("(?i).+\\.(js|jsx|mjs|ts|tsx|json|css|html)$") || relative.startsWith("dist/") || relative.startsWith("node_modules/")) continue;
+            if (!relative.matches("(?i).+\\.(js|jsx|mjs|ts|tsx|json|css|html)$") || relative.startsWith("dist/") || relative.startsWith("muixon-build/")) continue;
             File file = child(project,relative);
             bytes += file.length();
             if (bytes>4*MAX_FILE) throw new IOException("JavaScript, TypeScript, HTML and CSS source is limited to 4 MB per build.");
@@ -139,6 +138,7 @@ final class LocalProjectStore {
 
     File previewFile(String name, File build, String relative) throws IOException {
         if (!relative.matches("(?i).+\\.(html|js|mjs|css|json|png|jpe?g|gif|webp|svg|ico|woff2?)$")) throw new IOException("File type is not available in preview.");
+        for(String part:relative.split("/"))if(part.startsWith("."))throw new IOException("Hidden files are unavailable in preview.");
         File file = child(build,relative);
         if(!file.isFile())file=child(project(name),relative);
         if(!file.isFile()||file.length()>MAX_ARCHIVE)throw new IOException("Preview file is unavailable.");
@@ -154,21 +154,20 @@ final class LocalProjectStore {
             while((entry=zip.getNextEntry())!=null){
                 if(++zipEntries>MAX_FILES*2)throw new IOException("The archive has too many entries.");
                 String name=entry.getName();
-                if(entry.isDirectory()||name.startsWith("__MACOSX/"))continue;
-                File file;
-                if(Arrays.asList(name.split("/")).contains(".git")||name.endsWith("/.DS_Store")||name.equals(".DS_Store"))continue;
-                file=child(stage,name);
-                if(++files>MAX_FILES)throw new IOException("Import up to 500 project files.");
-                Files.createDirectories(file.getParentFile().toPath());
-                try(OutputStream output=Files.newOutputStream(file.toPath(),StandardOpenOption.CREATE_NEW,StandardOpenOption.WRITE)){
+                boolean ignored=entry.isDirectory()||name.startsWith("__MACOSX/")||Arrays.asList(name.split("/")).contains(".git")||Arrays.asList(name.split("/")).contains("node_modules")||name.endsWith("/.DS_Store")||name.equals(".DS_Store");
+                File file=ignored?null:child(stage,name);
+                if(!ignored){if(++files>MAX_FILES)throw new IOException("Import up to 500 project files.");Files.createDirectories(file.getParentFile().toPath());}
+                try(OutputStream output=ignored?null:Files.newOutputStream(file.toPath(),StandardOpenOption.CREATE_NEW,StandardOpenOption.WRITE)){
                     int count;
-                    while((count=zip.read(buffer))!=-1){expanded+=count;if(expanded>MAX_ARCHIVE)throw new IOException("The extracted project exceeds 24 MB.");output.write(buffer,0,count);}
+                    while((count=zip.read(buffer))!=-1){expanded+=count;if(expanded>MAX_ARCHIVE)throw new IOException("The extracted project exceeds 24 MB.");if(output!=null)output.write(buffer,0,count);}
                 }
             }
             if(files==0)throw new IOException("No project files found in the ZIP.");
             String name=base;
             for(int suffix=2;child(projects,name).exists();suffix++)name=base.substring(0,Math.min(base.length(),71))+" "+suffix;
-            Files.move(stage.toPath(),child(projects,name).toPath());
+            File[] top=entries(stage);
+            File source=top.length==1&&top[0].isDirectory()&&!Arrays.asList("src","public","assets","app").contains(top[0].getName())?top[0]:stage;
+            Files.move(source.toPath(),child(projects,name).toPath());
             return name;
         } finally { removeTree(stage); }
     }
@@ -230,7 +229,7 @@ final class LocalProjectStore {
 
     private static void removeTree(File root) {
         if(!root.exists())return;
-        File[] children=root.listFiles();if(children!=null)for(File child:children)removeTree(child);
+        File[] children=Files.isSymbolicLink(root.toPath())?null:root.listFiles();if(children!=null)for(File child:children)removeTree(child);
         root.delete();
     }
 }

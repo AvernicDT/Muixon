@@ -4,7 +4,7 @@ import { openProjectTerminal } from './project-terminal.js';
 const $ = id => document.getElementById(id);
 const saved = (key, fallback) => { try { return JSON.parse(localStorage.getItem(`muixon.${key}`)) ?? fallback; } catch { return fallback; } };
 const save = (key, value) => { try { localStorage.setItem(`muixon.${key}`, JSON.stringify(value)); } catch { $('footer-status').textContent = 'Browser storage is full. Export important chat text.'; } };
-const modelGroups = { nvidia: 'NVIDIA Build · Free endpoints', local: 'Local · No API limits', openrouter: 'OpenRouter · Free models', horde: 'AI Horde · Keyless community models', opencode: 'OpenCode · Free tier (CLI)', freebuff: 'Freebuff · Official client' };
+const modelGroups = { nvidia: 'NVIDIA Build · Free endpoints', local: 'Local · No API limits', openrouter: 'OpenRouter · Free models', horde: 'AI Horde · Keyless community models', opencode: 'OpenCode · Free models', freebuff: 'Freebuff · Official client' };
 const translations = {
   en: { chat:'Free Chat', code:'Code Mode', free:'Free models', model:'Model', newChat:'New chat', sessions:'Sessions', files:'Files', extensions:'Skills & MCPs', docs:'Documentation', providers:'Providers', clear:'Clear chat', stop:'Stop', run:'Run', send:'Send', commands:'Allow terminal commands', cloud:'Your message is sent to the selected model provider.', images:'Image generator', image:'Create image', web:'Web search', downloads:'Download apps', status:'System status' },
   pt: { chat:'Chat livre', code:'Modo código', free:'Modelos gratuitos', model:'Modelo', newChat:'Novo chat', sessions:'Sessões', files:'Arquivos', extensions:'Skills e MCPs', docs:'Documentação', providers:'Provedores', clear:'Limpar chat', stop:'Parar', run:'Executar', send:'Enviar', commands:'Permitir comandos de terminal', cloud:'Sua mensagem é enviada ao provedor selecionado.', images:'Gerador de imagens', image:'Criar imagem', web:'Pesquisar na web', downloads:'Baixar apps', status:'Status do sistema' },
@@ -208,7 +208,7 @@ function renderProviders() {
   const limited = opencode.filter(model=>model.health?.state==='limited').length;
   const accountState=state.openCodeAccount?.state;
   const accountText=accountState==='connected'?'Account connected.':accountState==='anonymous'?'Using anonymous free allowance. Sign in if your limit is reached.':'';
-  $('opencode-health-info').textContent=opencode.length?`${opencode.length} zero-price chat models verified.${limited?` ${limited} model${limited===1?'':'s'} reported a free usage limit.`:''} ${accountText}`:'Waiting for OpenCode’s live pricing catalog.';
+  $('opencode-health-info').textContent=opencode.length?`${opencode.length} free chat models.${limited?` ${limited} model${limited===1?'':'s'} reported a free usage limit.`:''} ${accountText}`:state.status.opencode?'Waiting for OpenCode’s live model catalog.':'OpenCode is unavailable on this host.';
   $('opencode-login').disabled=state.remote||!state.status.opencode;
   for (const provider of ['cloudflare','comfyui']) { const indicator=$(`${provider}-status`),ready=Boolean(state.imageStatus[provider]); indicator.textContent=ready?'Connected':'Not connected'; indicator.classList.toggle('connected',ready); }
   $('huggingface-status').textContent=state.imageStatus.huggingfaceKey?'Token connected':'Keyless ready';
@@ -748,7 +748,8 @@ $('browse-folder').onclick=()=>browseProject('folder-input','folder-error');
 $('recent-projects').onchange=()=>{if($('recent-projects').value)$('folder-input').value=$('recent-projects').value;};
 $('folder-form').onsubmit=async event=>{event.preventDefault();try{await setFolder($('folder-input').value.trim());$('folder-dialog').close();}catch(error){formStatus('folder-error',error.message,true);}};
 $('project-new').onclick=()=>{
-  $('folder-dialog').close();$('project-create-form').reset();$('project-parent').value=$('folder-input').value.trim()||state.defaultFolder;
+  const parent=$('folder-input').value.trim();
+  $('folder-dialog').close();$('project-create-form').reset();$('project-parent').value=parent&&parent!==state.folder?parent:state.defaultFolder;
   $('browse-parent').hidden=!window.muixonDesktop;formStatus('project-create-status','');$('project-create-dialog').showModal();
 };
 $('browse-parent').onclick=()=>browseProject('project-parent','project-create-status');

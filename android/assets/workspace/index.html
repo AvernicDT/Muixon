@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Muixon Local Projects</title>
+  <link rel="stylesheet" href="/workspace.css">
+  <script src="/esbuild.js" defer></script>
+  <script src="/workspace.js" type="module"></script>
+</head>
+<body>
+  <header><button id="back" type="button" aria-label="Back to Muixon">←</button><div><strong>muixon<span>.</span></strong><span class="section">Local projects</span></div></header>
+  <main>
+    <section class="project-bar" aria-label="Project controls">
+      <select id="projects" aria-label="Open local project"><option value="">Choose a project</option></select>
+      <div class="actions"><button id="new-project" class="primary">New project</button><button id="import-project">Import ZIP</button><button id="export-project" disabled>Export ZIP</button></div>
+    </section>
+    <section id="empty" class="empty"><h1>Start a local project</h1><p>Create a JavaScript or TypeScript project on this device, or import a ZIP to keep working offline.</p></section>
+    <section id="workbench" class="workbench" hidden>
+      <aside aria-label="Project files"><div class="panel-heading"><h2>Files</h2><button id="new-file">New file</button></div><div id="files" class="file-list"></div></aside>
+      <article class="editor"><div class="panel-heading"><h2 id="filename">Choose a file</h2><button id="save" disabled>Save</button></div><textarea id="source" aria-label="File contents" spellcheck="false" autocapitalize="off" disabled></textarea></article>
+    </section>
+    <section id="build-panel" class="build-panel" hidden><label for="entry">Entry file</label><input id="entry" placeholder="src/main.ts" autocomplete="off" spellcheck="false"><div class="actions"><button id="build">Build</button><button id="run" class="primary">Build &amp; run</button></div></section>
+    <pre id="status" role="status" aria-live="polite"></pre>
+  </main>
+  <dialog id="create-dialog"><form id="create-form"><h2>New project</h2><label for="name">Project name</label><input id="name" required maxlength="80"><label for="template">Template</label><select id="template"><option value="ts">TypeScript web project</option><option value="js">JavaScript web project</option><option value="empty">Empty project</option></select><p id="create-error" role="alert"></p><div class="actions"><button type="button" data-close>Cancel</button><button type="submit" class="primary">Create</button></div></form></dialog>
+  <dialog id="file-dialog"><form id="file-form"><h2>New file</h2><label for="relative">Path inside project</label><input id="relative" required placeholder="src/example.ts"><p id="file-error" role="alert"></p><div class="actions"><button type="button" data-close>Cancel</button><button type="submit" class="primary">Create file</button></div></form></dialog>
+</body>
+</html>

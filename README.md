@@ -19,12 +19,12 @@ Visit [http://127.0.0.1:4173](http://127.0.0.1:4173/). Desktop and Android downl
 | --- | --- |
 | NVIDIA Build | All eight original Noxium engine profiles plus additional free trial models. Connect a free NVIDIA API key or set `NVIDIA_API_KEY`. |
 | OpenRouter | Free Models Router and a live catalog of zero-price `:free` chat models. Sign in from Providers, enter a free API key, or set `OPENROUTER_API_KEY`. |
-| OpenCode | The official CLI reports current price, vision and tool capabilities. Muixon enables verified zero-price hosted chat models and displays account status. Use **OpenCode sign-in** in Providers for its official account flow. The **OpenCode local** entries use the same native CLI with Muixon's installed local Qwen runtime, so they work without a hosted usage allowance. |
+| OpenCode | Muixon for Windows includes the official OpenCode engine. Free hosted models use its local server for chat and Code Mode. Use **OpenCode sign-in** in Providers for its official account flow. The **OpenCode local** entries use OpenCode with Muixon's installed local Qwen runtime. |
 | Freebuff | The official ad-supported CLI runs interactively inside Muixon. Choose a model in its native picker, then use **Send task** to paste and submit the request in one step. Muixon follows the native saved transcript for the current chat and syncs generated responses into the conversation. Use **History**, **Resume last**, or **Resume by ID** to return to a native session, and **Save to Muixon** for a manual import. Native model choices depend on the current plan and usage allowances shown in Freebuff. |
 | AI Horde | Live community-hosted chat models, including Qwen, Gemma and Llama. No account or API key is required for anonymous requests. An optional Horde key can improve access. |
 | Local | Download Qwen3 4B or Qwen2.5 Coder 1.5B in Providers on Windows x64. Model weights and the portable llama.cpp runtime are verified against published SHA-256 values. Inference runs on the host's GPU or CPU without an account or network connection. |
 
-Install the native CLIs if needed:
+Install Freebuff, and install OpenCode separately on hosts that lack the bundled Windows engine.
 
 ```powershell
 npm install -g opencode-ai freebuff
@@ -71,9 +71,19 @@ npm run build:windows
 npm run build:android
 ```
 
-`build:windows` creates `downloads/Muixon-Setup.exe` using Electron and NSIS. It is unsigned for local installation. `build:android` uses Android SDK platform 36, build tools 36.0.0 and Java to create `downloads/Muixon-Android.apk`, signed with a locally generated certificate.
+`build:windows` creates `downloads/Muixon-Setup.exe` using Electron and NSIS. It is unsigned for local installation. `build:android` uses Android SDK platform 36, build tools 36.0.0 and a JDK to create `downloads/Muixon-Android.apk`, signed with a locally generated certificate. The Android build bundles esbuild's WebAssembly compiler.
 
-The Android app connects to your Muixon HTTPS host for Free Chat, images, attachments, account synchronization and downloads. Windows hosts Code Mode and Freebuff's terminal. Supported browsers can also install Muixon as a web app.
+### Local projects on Windows
+
+Open **Code Mode → Choose folder**. Use **Browse** in the desktop app, reopen a recent project, or choose **New project** to create an empty folder or a Node.js, web, or Python starter. Select a source file to edit it, or use **New file** to add one. File saves detect changes made on disk while a file is open.
+
+**Build & run** finds tasks from project files, including npm scripts, .NET, Cargo, Maven, Gradle, Make, and Python. Tasks run in a local PowerShell terminal and report the exit code. **Terminal** opens the same shell for other commands in the project folder. Install the toolchain your project needs on Windows. Enable **Allow terminal commands** for a Code Mode agent to run commands itself.
+
+### Local projects on Android
+
+Open **Local projects** in the APK. Create a JavaScript or TypeScript web project, or **Import ZIP** to copy an existing project into app storage. Edit files, choose an entry such as `src/main.ts`, then select **Build & run**. The bundled compiler resolves relative imports and bundles JavaScript, TypeScript, JSX, CSS, and JSON on-device. The local preview includes console output. **Export ZIP** saves a portable copy of source files and the latest build through Android's system file picker. Projects stored only in the app are removed if its data is cleared or it is uninstalled.
+
+The Android built-in compiler produces browser bundles. npm package resolution, desktop shells, and native Android SDK builds use a separate toolchain. Free Chat, images, account sync, and hosted models are available by connecting the APK to a Muixon HTTPS host. Local project creation, editing, compilation and preview work with no host or Internet connection.
 
 ### Connect another device
 

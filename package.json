@@ -1,13 +1,13 @@
 {
   "name": "muixon",
-  "version": "0.5.0",
+  "version": "0.6.1",
   "private": true,
   "type": "module",
   "main": "desktop.mjs",
   "description": "Local free-model chat, image and coding workspace",
   "scripts": {
     "start": "node server.mjs",
-    "check": "node --check server.mjs && node --check lib/providers.mjs && node --check lib/models.mjs && node --check lib/local-models.mjs && node --check lib/openrouter-auth.mjs && node --check lib/opencode-sessions.mjs && node --check lib/freebuff-transcript.mjs && node --check lib/mobile-pairing.mjs && node --check lib/workspace.mjs && node --check lib/accounts.mjs && node --check lib/terminal.mjs && node --check lib/images.mjs && node --check lib/search.mjs && node --check lib/attachments.mjs && node --check lib/credentials.mjs && node --check public/app.js && node --check public/terminal.js && node --check public/freebuff-import.js && node --check desktop.mjs",
+    "check": "node --check server.mjs && node --check lib/providers.mjs && node --check lib/models.mjs && node --check lib/local-models.mjs && node --check lib/openrouter-auth.mjs && node --check lib/opencode-runtime.mjs && node --check lib/opencode-sessions.mjs && node --check lib/freebuff-transcript.mjs && node --check lib/mobile-pairing.mjs && node --check lib/workspace.mjs && node --check lib/projects.mjs && node --check lib/accounts.mjs && node --check lib/terminal.mjs && node --check lib/images.mjs && node --check lib/search.mjs && node --check lib/attachments.mjs && node --check lib/credentials.mjs && node --check public/app.js && node --check public/terminal.js && node --check public/project-terminal.js && node --check public/freebuff-import.js && node --check desktop.mjs && node --check desktop-preload.cjs && node --check android/assets/workspace/compiler.js && node --check android/assets/workspace/workspace.js",
     "desktop": "electron .",
     "build:windows": "electron-builder --win nsis --x64",
     "build:android": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-android.ps1"
@@ -43,12 +43,21 @@
       "server.mjs",
       "lib/**/*",
       "public/**/*",
-      "package.json"
+      "package.json",
+      "!node_modules/opencode-windows-x64-baseline/**/*"
     ],
     "asarUnpack": [
       "node_modules/node-pty/**/*"
     ],
     "extraResources": [
+      {
+        "from": "node_modules/opencode-windows-x64-baseline/bin/opencode.exe",
+        "to": "opencode/opencode.exe"
+      },
+      {
+        "from": "build-resources/OpenCode-LICENSE.txt",
+        "to": "opencode/LICENSE.txt"
+      },
       {
         "from": "downloads/Muixon-Android.apk",
         "to": "downloads/Muixon-Android.apk"
@@ -71,5 +80,8 @@
       "installerIcon": "build-resources/icon.ico",
       "uninstallerIcon": "build-resources/icon.ico"
     }
+  },
+  "optionalDependencies": {
+    "opencode-windows-x64-baseline": "1.19.6"
   }
 }

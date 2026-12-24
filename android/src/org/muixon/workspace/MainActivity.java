@@ -27,6 +27,7 @@ import android.widget.Toast;
 public final class MainActivity extends Activity {
     private static final int PICK_FILE = 21;
     private WebView web;
+    private View welcome;
     private String origin = "";
     private ValueCallback<Uri[]> fileSelection;
 
@@ -41,6 +42,8 @@ public final class MainActivity extends Activity {
         TextView title = new TextView(this);
         title.setText("Muixon"); title.setTextColor(Color.rgb(128, 213, 191)); title.setTextSize(20);
         header.addView(title, new LinearLayout.LayoutParams(0, -2, 1));
+        Button projects = new Button(this); projects.setText("Local projects");
+        projects.setOnClickListener(v -> openLocalProjects()); header.addView(projects);
         Button server = new Button(this); server.setText("Change host");
         server.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { chooseHost(); } }); header.addView(server);
         layout.addView(header, new LinearLayout.LayoutParams(-1, -2));
@@ -86,10 +89,17 @@ public final class MainActivity extends Activity {
             } catch (Exception error) { Toast.makeText(MainActivity.this, "Download failed", Toast.LENGTH_SHORT).show(); }
         }});
         layout.addView(web, new LinearLayout.LayoutParams(-1, 0, 1));
+        LinearLayout offline = new LinearLayout(this);offline.setOrientation(LinearLayout.VERTICAL);offline.setGravity(android.view.Gravity.CENTER);offline.setPadding(24,20,24,20);
+        TextView localLabel=new TextView(this);localLabel.setText("Work on this device or connect to a Muixon host.");localLabel.setTextColor(Color.rgb(229,237,240));localLabel.setGravity(android.view.Gravity.CENTER);offline.addView(localLabel);
+        Button start=new Button(this);start.setText("Open local projects");start.setOnClickListener(v->openLocalProjects());offline.addView(start);
+        welcome=offline;layout.addView(offline,new LinearLayout.LayoutParams(-1,0,1));
+        layout.setOnApplyWindowInsetsListener((view,insets)->{view.setPadding(insets.getSystemWindowInsetLeft(),insets.getSystemWindowInsetTop(),insets.getSystemWindowInsetRight(),insets.getSystemWindowInsetBottom());return insets;});
         setContentView(layout);
         String saved = getPreferences(MODE_PRIVATE).getString("host", "");
-        if (saved.isEmpty()) chooseHost(); else connect(saved);
+        if (saved.isEmpty() || !connect(saved)) { web.setVisibility(View.GONE); welcome.setVisibility(View.VISIBLE); }
     }
+
+    private void openLocalProjects(){startActivity(new Intent(this,LocalProjectsActivity.class));}
 
     private boolean sameHost(Uri uri) {
         return origin.equals(uri.getScheme() + "://" + uri.getAuthority());
@@ -114,6 +124,7 @@ public final class MainActivity extends Activity {
         if (!"https".equalsIgnoreCase(uri.getScheme()) || uri.getHost() == null || uri.getUserInfo() != null) return false;
         origin = "https://" + uri.getAuthority();
         getPreferences(MODE_PRIVATE).edit().putString("host", origin).apply();
+        welcome.setVisibility(View.GONE);web.setVisibility(View.VISIBLE);
         web.loadUrl(origin + "/app"); return true;
     }
 
